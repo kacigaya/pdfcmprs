@@ -65,10 +65,9 @@ export default function CompressPanel({ run }: ToolPanelProps) {
         };
       }
       const out = outputs[0];
-      const saved =
-        out.originalSize > out.compressedSize
-          ? `Saved ${formatPercent(out.ratio)}. ${out.compressedSize} bytes vs ${out.originalSize} bytes.`
-          : `No size reduction. Output is ${out.compressedSize} bytes.`;
+      const saved = out.keptOriginal
+        ? `This level could not make the file smaller, so the original ${out.originalSize} bytes are kept.`
+        : `Saved ${formatPercent(out.ratio)}. ${out.compressedSize} bytes vs ${out.originalSize} bytes.`;
       return {
         blob: out.blob,
         filename: out.filename,

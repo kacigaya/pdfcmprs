@@ -14,6 +14,9 @@ test("home catalog and settings are usable", async ({ page }) => {
   await expect(
     page.locator("[data-testid=tool-card-timestamp-pdf]"),
   ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Popular tools" }),
+  ).toBeHidden();
   await page.goto("/settings");
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
   await expect(page.getByLabel("Language")).toBeEnabled();
@@ -133,6 +136,7 @@ test("headers, legacy redirects, PWA assets, and not-found page work", async ({
 
   const missing = await page.goto("/definitely-not-a-tool");
   expect(missing?.status()).toBe(404);
+  await expect(page).toHaveTitle("Page Not Found | pdfcmprs");
 });
 
 test("unavailable converters are absent from the catalog and picker", async ({ page, request }) => {
@@ -163,7 +167,7 @@ for (const tool of TOOLS) {
     });
     const response = await page.goto(`/${tool.slug}`);
     expect(response?.ok()).toBe(true);
-    await expect(page.getByRole("heading", { name: tool.title })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: tool.title })).toBeVisible();
     await expect(
       page
         .locator(`[data-testid=${tool.slug}-panel], [data-testid$=-panel]`)

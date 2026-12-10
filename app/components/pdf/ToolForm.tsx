@@ -99,8 +99,17 @@ export function ToolForm({ run, tool, config }: ToolFormProps) {
 
   const minFiles = config.input.minFiles ?? 1;
   const needsSelection = Boolean(config.pageSelection?.required);
+  const context = { files, selection, values: effectiveValues };
+  const problem =
+    files.length >= minFiles
+      ? (validateOptionValues(fields, effectiveValues) ??
+        config.validate?.(context) ??
+        null)
+      : null;
   const blocked =
-    files.length < minFiles || (needsSelection && !selection.trim());
+    files.length < minFiles ||
+    (needsSelection && !selection.trim()) ||
+    problem !== null;
 
   async function handleRun() {
     if (files.length < minFiles) {
@@ -115,8 +124,6 @@ export function ToolForm({ run, tool, config }: ToolFormProps) {
       run.fail("Provide a page selection (e.g. 1, 3, 5-7).");
       return;
     }
-    const context = { files, selection, values: effectiveValues };
-    const problem = validateOptionValues(fields, effectiveValues) ?? config.validate?.(context);
     if (problem) {
       run.fail(problem);
       return;
@@ -235,6 +242,7 @@ export function ToolForm({ run, tool, config }: ToolFormProps) {
             disabled={blocked || run.isRunning}
             loading={run.isRunning}
             onClick={handleRun}
+            aria-describedby={problem ? "run-problem" : undefined}
             data-testid={`run-${tool.slug}`}
           >
             {run.isRunning ? config.runningLabel : config.actionLabel}
@@ -249,6 +257,14 @@ export function ToolForm({ run, tool, config }: ToolFormProps) {
             </Button>
           ) : null}
         </div>
+        {problem ? (
+          <p
+            id="run-problem"
+            className="mt-2 text-pretty font-heading italic leading-normal text-muted-foreground"
+          >
+            {problem}
+          </p>
+        ) : null}
       </div>
     </section>
   );

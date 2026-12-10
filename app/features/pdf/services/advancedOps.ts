@@ -1,7 +1,7 @@
 import { degrees, PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import { assetUrl } from "../../../lib/assets";
 import { bytesToPdfBlob } from "../../../lib/blob";
-import { withPdfExtension } from "../../../lib/files";
+import { DOCX_MIME, withPdfExtension } from "../../../lib/files";
 import { loadMupdf, runGhostscript } from "../../../lib/wasm/loadEngine";
 import { createStoredZip } from "../../../lib/zip";
 import type { ProgressReporter } from "../types";
@@ -281,7 +281,7 @@ export async function pdfToDocx(file: File, report?: ProgressReporter) {
     { filename: "[Content_Types].xml", bytes: encoder.encode(`<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`) },
     { filename: "_rels/.rels", bytes: encoder.encode(`<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`) },
     { filename: "word/document.xml", bytes: encoder.encode(`<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${paragraphs}<w:sectPr/></w:body></w:document>`) },
-  ]);
+  ], DOCX_MIME);
   return { blob, filename: file.name.replace(/\.pdf$/i, ".docx") };
 }
 

@@ -61,7 +61,7 @@ export function ResultCard({
   isRunning,
   active,
 }: ResultCardProps) {
-  const showProgress = isRunning || progress > 0;
+  const showProgress = isRunning;
   const pct = Math.min(100, Math.max(0, Math.round(progress)));
   const tone = stampTone(isRunning, status.tone, Boolean(result));
   const [copyLabel, setCopyLabel] = useState("Copy Text");

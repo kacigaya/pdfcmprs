@@ -161,27 +161,39 @@ async function layoutLines(
   const usableWidth = width - options.margin * 2;
   const step = options.fontSize * options.lineHeight;
 
+  const supported = new Set(regular.getCharacterSet());
+  const encodable = (text: string) =>
+    Array.from(text.replace(/\t/g, "    "), (character) =>
+      supported.has(character.codePointAt(0) ?? 0) ? character : "?",
+    ).join("");
+
   let page = doc.addPage([width, height]);
   let cursor = height - options.margin;
 
   for (const line of lines) {
     const font = line.bold ? bold : regular;
-    const wrapped = wrapText(line.text, font, options.fontSize, usableWidth);
-    for (const piece of wrapped) {
-      if (cursor - step < options.margin) {
+    line.text.split("\f").forEach((segment, index) => {
+      if (index > 0) {
         page = doc.addPage([width, height]);
         cursor = height - options.margin;
+        if (!segment) return;
       }
-      cursor -= step;
-      if (piece) {
-        page.drawText(piece, {
-          x: options.margin,
-          y: cursor,
-          size: options.fontSize,
-          font,
-        });
+      for (const piece of wrapText(encodable(segment), font, options.fontSize, usableWidth)) {
+        if (cursor - step < options.margin) {
+          page = doc.addPage([width, height]);
+          cursor = height - options.margin;
+        }
+        cursor -= step;
+        if (piece) {
+          page.drawText(piece, {
+            x: options.margin,
+            y: cursor,
+            size: options.fontSize,
+            font,
+          });
+        }
       }
-    }
+    });
   }
 
   const bytes = await doc.save({

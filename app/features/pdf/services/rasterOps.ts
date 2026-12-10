@@ -1,6 +1,6 @@
 import { PDFDocument } from "pdf-lib";
 import { bytesToPdfBlob } from "../../../lib/blob";
-import { withPdfExtension } from "../../../lib/files";
+import { CBZ_MIME, withPdfExtension } from "../../../lib/files";
 import {
   adjustColors,
   encodeBmp,
@@ -112,7 +112,7 @@ export async function pdfToImages(
         ? new Blob([entries[0].bytes as BlobPart], {
             type: MIME_BY_FORMAT[format],
           })
-        : createStoredZip(entries),
+        : createStoredZip(entries, archiveExtension === "cbz" ? CBZ_MIME : undefined),
       filename: single
         ? entries[0].filename
         : `${baseName(file.name)}-${format}-pages.${archiveExtension}`,
