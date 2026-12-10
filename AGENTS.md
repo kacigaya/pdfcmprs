@@ -20,8 +20,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Privacy pages and deployment facts
 
-- Public VPS URL: `https://pdfcmprs.duckdns.org`. Netlify URLs in older files are stale.
-- Caddy routes this hostname through Dokploy on `127.0.0.1:8080`.
+- Live site: `https://kacigaya.github.io/pdfcmprs/`. `.github/workflows/pages.yml` deploys it on each push to `main`. Netlify URLs in older files are stale.
+- Legal pages show GitHub Pages hosting text when `NEXT_STATIC_EXPORT=1`, and VPS text otherwise.
+- VPS URL `https://pdfcmprs.duckdns.org` is not the live site. On 2026-12-10 it failed the TLS handshake.
+- Caddy routes the VPS hostname through Dokploy on `127.0.0.1:8080`.
 - Active Caddy config verified on 2026-09-15: `/var/log/caddy/pdfcmprs-access.log`, default file rotation, no IP masking.
 - Privacy and cookie pages live in `app/(legal)`. Update both pages and `updated.ts` when data handling changes.
 - Browser storage includes theme, `pdfcmprs-settings-v1`, service-worker assets, and Tesseract language-model caches. Timestamping can make an external request.
