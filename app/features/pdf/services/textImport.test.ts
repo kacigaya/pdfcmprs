@@ -134,6 +134,24 @@ describe("textFileToPdf", () => {
     expect(out.pageCount).toBeGreaterThan(1);
   });
 
+  test("starts a new page at each form feed", async () => {
+    const out = await textFileToPdf(
+      makeFile("one\n\ftwo\fthree", "pages.txt"),
+      "text",
+      DEFAULT_LAYOUT,
+    );
+    expect(out.pageCount).toBe(3);
+  });
+
+  test("replaces characters the standard fonts cannot encode", async () => {
+    const out = await textFileToPdf(
+      makeFile("tab\there ✓ 日本 €", "unicode.txt"),
+      "text",
+      DEFAULT_LAYOUT,
+    );
+    expect(out.pageCount).toBe(1);
+  });
+
   test("rejects an empty file", async () => {
     expect(
       textFileToPdf(makeFile("   ", "empty.txt"), "text", DEFAULT_LAYOUT),

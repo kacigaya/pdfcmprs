@@ -1,11 +1,21 @@
 import { describe, expect, test } from "bun:test";
 import { PDFDict, PDFDocument, PDFHexString, PDFName } from "pdf-lib";
-import { readOutline, removeMetadata } from "./editOps";
+import { editMetadata, readOutline, removeMetadata } from "./editOps";
 
 async function toFile(doc: PDFDocument): Promise<File> {
   const bytes = await doc.save();
   return new File([bytes as BlobPart], "doc.pdf", { type: "application/pdf" });
 }
+
+describe("editMetadata", () => {
+  test("stores keywords exactly as entered", async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage();
+    const out = await editMetadata(await toFile(doc), { title: "", author: "", subject: "", keywords: "alpha, beta", creator: "", producer: "" });
+    const reopened = await PDFDocument.load(await out.blob.arrayBuffer(), { updateMetadata: false });
+    expect(reopened.getKeywords()).toBe("alpha, beta");
+  });
+});
 
 describe("removeMetadata", () => {
   test("drops the whole Info dictionary, including dates and custom keys", async () => {

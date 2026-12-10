@@ -216,12 +216,7 @@ export async function editMetadata(
   if (fields.author) doc.setAuthor(fields.author);
   if (fields.subject) doc.setSubject(fields.subject);
   if (fields.keywords) {
-    doc.setKeywords(
-      fields.keywords
-        .split(",")
-        .map((keyword) => keyword.trim())
-        .filter(Boolean),
-    );
+    doc.setKeywords([fields.keywords.trim()]);
   }
   if (fields.creator) doc.setCreator(fields.creator);
   if (fields.producer) doc.setProducer(fields.producer);

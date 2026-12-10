@@ -817,8 +817,8 @@ export const TOOLS: ReadonlyArray<ToolDefinition> = [
   },
 
   /* ------------------------------------------- advanced BentoPDF parity */
-  { slug: "pdf-editor", title: "PDF Editor", category: "edit", summary: "Add text and shapes, or permanently redact page regions.", keywords: ["editor", "text", "shape", "redact"], engine: "pdf-lib", load: advancedPanel("EditorPanel") },
-  { slug: "pdf-multi-tool", title: "PDF Multi Tool", category: "edit", summary: "Apply several text, shape, and redaction edits in one pass.", keywords: ["multi", "editor", "batch", "redact"], engine: "pdf-lib", load: advancedPanel("EditorPanel") },
+  { slug: "pdf-editor", title: "PDF Editor", category: "edit", summary: "Add text or rectangles, or redact regions, from a JSON list of operations.", keywords: ["editor", "text", "shape", "redact"], engine: "pdf-lib", load: advancedPanel("EditorPanel") },
+  { slug: "pdf-multi-tool", title: "PDF Multi Tool", category: "edit", summary: "Apply a JSON list of text, rectangle, and redaction edits in one pass.", keywords: ["multi", "editor", "batch", "redact"], engine: "pdf-lib", load: advancedPanel("EditorPanel") },
   { slug: "organize-duplicate-pages", title: "Organize & Duplicate Pages", category: "organize", summary: "Reorder pages and repeat page numbers to duplicate them.", keywords: ["organize", "duplicate", "reorder", "pages"], engine: "pdf-lib", load: advancedPanel("OrganizeDuplicatePanel") },
   { slug: "workflow-builder", title: "PDF Workflow Builder", category: "automate", summary: "Run a saved sequence of local PDF operations.", keywords: ["workflow", "pipeline", "automate", "chain"], engine: "native", load: advancedPanel("WorkflowPanel") },
   { slug: "compare-pdfs", title: "Compare PDFs", category: "automate", summary: "Pixel-compare two PDFs and export changed-page diff images.", keywords: ["compare", "diff", "changes", "visual"], engine: "pdfjs", load: advancedPanel("ComparePanel") },

@@ -80,8 +80,8 @@ test("invalid numeric options are rejected before generating a PDF", async ({ pa
   await page.goto("/add-blank-page");
   await uploadSource(page);
   await page.locator('[data-testid="option-count"]').fill("1.5");
-  await page.locator('[data-testid="run-add-blank-page"]').click();
-  await expect(page.locator('[data-testid="panel-error"]')).toContainText("increments of 1");
+  await expect(page.locator('[data-testid="run-add-blank-page"]')).toBeDisabled();
+  await expect(page.locator("#run-problem")).toContainText("increments of 1");
   await expect(page.locator('[data-testid="download-button"]')).not.toBeVisible();
 });
 

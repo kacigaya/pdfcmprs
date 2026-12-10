@@ -1,4 +1,6 @@
 export const PDF_MIME = "application/pdf";
+export const CBZ_MIME = "application/vnd.comicbook+zip";
+export const DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 function isPdfFile(file: File): boolean {
   if (file.type === PDF_MIME) return true;

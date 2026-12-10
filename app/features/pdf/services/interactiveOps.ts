@@ -34,7 +34,7 @@ export async function editPdf(file: File, operations: EditorOperation[]) {
       (operation.width !== undefined && (!Number.isFinite(operation.width) || operation.width <= 0)) ||
       (operation.height !== undefined && (!Number.isFinite(operation.height) || operation.height <= 0)) ||
       (operation.size !== undefined && (!Number.isFinite(operation.size) || operation.size <= 0))) {
-      throw new Error("Each editor operation needs a supported type, a positive page number, finite coordinates, and positive dimensions.");
+      throw new Error('Each editor operation needs a type of "text", "rectangle", or "redact", a positive page number, finite coordinates, and positive dimensions.');
     }
   }
   const hasRedactions = operations.some((operation) => operation.type === "redact");
@@ -150,9 +150,9 @@ export async function runWorkflow(file: File, steps: Array<{ tool: string; value
   let current = file;
   for (let index = 0; index < steps.length; index += 1) {
     const step = steps[index];
-    if (!step || (step.tool !== "compress" && step.tool !== "rasterize")) throw new Error(`Unsupported workflow step ${index + 1}.`);
+    if (!step || (step.tool !== "compress" && step.tool !== "rasterize")) throw new Error(`Unsupported workflow step ${index + 1}: use "compress" or "rasterize".`);
     if (step.tool === "compress" && step.value !== undefined && !["lossless", "light", "balanced", "aggressive"].includes(step.value)) {
-      throw new Error(`Unsupported compression level: ${step.value}`);
+      throw new Error(`Unsupported compression level: ${step.value}. Use "lossless", "light", "balanced", or "aggressive".`);
     }
     let result: { blob: Blob; filename: string };
     if (step.tool === "compress") result = await compressPdf(current, (step.value || "balanced") as CompressionLevel);

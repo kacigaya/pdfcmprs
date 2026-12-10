@@ -34,6 +34,12 @@ describe("createStoredZip", () => {
     expect(readU32(bytes, 0)).toBe(0x04034b50);
   });
 
+  test("tags the archive with the given MIME type", () => {
+    const blob = createStoredZip([{ filename: "a.txt", bytes: TEXT.encode("hello") }], "application/vnd.comicbook+zip");
+    expect(blob.type).toBe("application/vnd.comicbook+zip");
+    expect(createStoredZip([{ filename: "a.txt", bytes: TEXT.encode("hello") }]).type).toBe("application/zip");
+  });
+
   test("ends with the end-of-central-directory record", async () => {
     const bytes = await zipBytes([
       { filename: "a.txt", bytes: TEXT.encode("hello") },

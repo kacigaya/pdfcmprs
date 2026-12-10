@@ -66,7 +66,7 @@ class ByteWriter {
  * routinely multi-megabyte, and spreading those into an array argument list
  * overflows the call stack.
  */
-export function createStoredZip(entries: ZipEntry[]): Blob {
+export function createStoredZip(entries: ZipEntry[], type = "application/zip"): Blob {
   if (entries.length > 0xffff) throw new Error("Too many files for a ZIP archive.");
   const encoder = new TextEncoder();
   const usedNames = new Set<string>();
@@ -153,5 +153,5 @@ export function createStoredZip(entries: ZipEntry[]): Blob {
   writer.u32(centralOffset);
   writer.u16(0); // comment length
 
-  return new Blob([writer.bytes as BlobPart], { type: "application/zip" });
+  return new Blob([writer.bytes as BlobPart], { type });
 }

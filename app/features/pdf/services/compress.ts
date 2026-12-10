@@ -34,12 +34,14 @@ export async function compressPdf(file: File, level: CompressionLevel = "balance
         { "in.pdf": new Uint8Array(buffer) },
         "out.pdf",
       );
-  const blob = bytesToPdfBlob(bytes);
   const originalSize = file.size;
+  const keptOriginal = bytes.byteLength >= originalSize;
+  const blob = keptOriginal ? bytesToPdfBlob(new Uint8Array(buffer)) : bytesToPdfBlob(bytes);
   const compressedSize = blob.size;
   const ratio = originalSize > 0 ? 1 - compressedSize / originalSize : 0;
   return {
     blob,
+    keptOriginal,
     filename: withPdfExtension(file.name, "-compressed"),
     originalSize,
     compressedSize,

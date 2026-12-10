@@ -122,6 +122,7 @@ export function ToolCatalog() {
     })).filter((group) => group.tools.length > 0);
   }, [categoryId, query]);
 
+  const showPopular = !query && categoryId === "all";
   const total = groups.reduce((sum, group) => sum + group.tools.length, 0);
   const popular = POPULAR_SLUGS.map((slug) =>
     TOOLS.find((tool) => tool.slug === slug),
@@ -129,26 +130,28 @@ export function ToolCatalog() {
 
   return (
     <>
-      <section className="mb-8" aria-labelledby="popular-tools">
-        <div className="mb-4 border-b border-border pb-2">
-          <h2
-            id="popular-tools"
-            className="font-heading text-2xl leading-tight tracking-tight text-balance"
-          >
-            Popular Tools
-          </h2>
-          <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-            Common jobs, one click away.
-          </p>
-        </div>
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {popular.map((tool) => (
-            <li key={tool.slug}>
-              <ToolCard tool={tool} popular />
-            </li>
-          ))}
-        </ul>
-      </section>
+      {showPopular ? (
+        <section className="mb-8" aria-labelledby="popular-tools">
+          <div className="mb-4 border-b border-border pb-2">
+            <h2
+              id="popular-tools"
+              className="font-heading text-2xl leading-tight tracking-tight text-balance"
+            >
+              Popular Tools
+            </h2>
+            <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+              Common jobs, one click away.
+            </p>
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {popular.map((tool) => (
+              <li key={tool.slug}>
+                <ToolCard tool={tool} popular />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <div
         id="catalog"
