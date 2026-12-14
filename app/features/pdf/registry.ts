@@ -864,3 +864,23 @@ export function toolsInCategory(
 ): ReadonlyArray<ToolDefinition> {
   return TOOLS.filter((tool) => tool.category === category);
 }
+
+export function searchTerms(query: string): string[] {
+  return query.toLowerCase().split(/\s+/).filter(Boolean);
+}
+
+export function searchTools(query: string): ReadonlyArray<ToolDefinition> {
+  const terms = searchTerms(query);
+  if (terms.length === 0) return TOOLS;
+  const rank = (tool: ToolDefinition) => {
+    const title = tool.title.toLowerCase();
+    if (title.startsWith(terms[0])) return 0;
+    return title.includes(terms[0]) ? 1 : 2;
+  };
+  return TOOLS.filter((tool) => {
+    const haystack = [tool.title, tool.summary, tool.slug, ...tool.keywords]
+      .join(" ")
+      .toLowerCase();
+    return terms.every((term) => haystack.includes(term));
+  }).sort((a, b) => rank(a) - rank(b));
+}

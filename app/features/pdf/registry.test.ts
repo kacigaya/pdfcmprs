@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { CATEGORIES, ENGINE_IDS, getTool, TOOLS } from "./registry";
+import { CATEGORIES, ENGINE_IDS, getTool, searchTools, TOOLS } from "./registry";
 
 /** Route segments that already exist as real files under app/. */
 const RESERVED_SLUGS = new Set([
@@ -68,5 +68,15 @@ describe("tool registry", () => {
   test("getTool resolves known slugs and rejects unknown ones", () => {
     expect(getTool(TOOLS[0].slug)?.slug).toBe(TOOLS[0].slug);
     expect(getTool("no-such-tool")).toBeUndefined();
+  });
+
+  test("searchTools requires every term and ranks title matches first", () => {
+    expect(searchTools("  ")).toBe(TOOLS);
+    expect(searchTools("no-such-term")).toHaveLength(0);
+    const rotate = searchTools("rot");
+    expect(rotate[0].title.toLowerCase().startsWith("rot")).toBe(true);
+    const inTitle = rotate.map((tool) => tool.title.toLowerCase().includes("rot"));
+    expect(inTitle.join()).toBe([...inTitle].sort((a, b) => Number(b) - Number(a)).join());
+    expect(searchTools("pdf jpg").every((tool) => /jpg/i.test([tool.title, tool.summary, tool.slug, ...tool.keywords].join(" ")))).toBe(true);
   });
 });

@@ -49,14 +49,26 @@ export default async function ToolPage({ params }: ToolPageProps) {
   return (
     <div className="relative z-10">
       <Navbar />
-      <main id="main-content" className="mx-auto w-full max-w-6xl px-4 pt-10 pb-16 sm:px-6">
-        <Link
-          href={`/?category=${tool.category}#catalog`}
-          className="mb-6 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-foreground"
+      <main id="main-content" className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6">
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-5 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground"
         >
-          <ArrowLeft className="size-3.5" aria-hidden="true" />
-          All Tools <span aria-hidden="true">/</span> {category?.label}
-        </Link>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 py-1.5 underline underline-offset-4 transition-colors hover:text-foreground"
+          >
+            <ArrowLeft className="size-3.5" aria-hidden="true" />
+            All tools
+          </Link>
+          <span aria-hidden="true">/</span>
+          <Link
+            href={`/?category=${tool.category}#catalog`}
+            className="py-1.5 underline underline-offset-4 transition-colors hover:text-foreground"
+          >
+            {category?.label}
+          </Link>
+        </nav>
         <ToolShell key={tool.slug} slug={tool.slug} />
       </main>
       <SiteFooter />

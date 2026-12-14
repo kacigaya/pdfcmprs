@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Moon, Sun } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Button } from "@/components/ui/button";
+import { ToolSwitcher } from "@/app/components/site/ToolSwitcher";
 import { copy, useSettings } from "@/app/lib/settings";
 
 export function Navbar() {
@@ -39,7 +40,8 @@ export function Navbar() {
             <em className="-ml-[0.04em] italic text-primary">cmprs</em>
           </span>
         </Link>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <ToolSwitcher />
           <Button
             variant="ghost"
             size="icon-sm"

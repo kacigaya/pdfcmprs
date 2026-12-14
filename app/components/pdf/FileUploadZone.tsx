@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { filterPdfFiles, formatFileSize } from "../../lib/files";
 import { PdfThumbnail } from "./PdfThumbnail";
+import { StepLabel } from "./StepLabel";
 
 const PDF_ACCEPT = "application/pdf,.pdf";
 
@@ -50,14 +51,9 @@ export function FileUploadZone({
 }: FileUploadZoneProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [dragging, setDragging] = useState(false);
-  const isImageZone = accept.includes("image");
-  const EmptyIcon = isImageZone ? ImageIcon : FileText;
+  const EmptyIcon = accept.includes("image") ? ImageIcon : FileText;
   const isPdfZone = accept === PDF_ACCEPT;
-  const acceptedLabel = isImageZone
-    ? "images"
-    : isPdfZone
-      ? "PDF files"
-      : "the supported file types";
+  const totalSize = files.reduce((sum, file) => sum + file.size, 0);
 
   const handleSelect = useCallback(
     (list: FileList | null) => {
@@ -83,11 +79,7 @@ export function FileUploadZone({
   return (
     <fieldset
       disabled={disabled}
-      className={cn(
-        "relative flex min-h-52 min-w-0 flex-col items-center overflow-hidden rounded-xl border border-dashed border-input px-4 pb-4 pt-10 transition-colors",
-        files.length === 0 && "stripes justify-center",
-        dragging && "stripes-accent border-primary bg-accent/50",
-      )}
+      className="min-w-0"
       data-dragging={dragging || undefined}
       onDragEnter={(event) => {
         event.preventDefault();
@@ -100,9 +92,9 @@ export function FileUploadZone({
       onDragLeave={() => setDragging(false)}
       onDrop={handleDrop}
     >
-      <p className="absolute left-4 top-3 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-        1. Add {multiple ? "files" : "file"}
-      </p>
+      <StepLabel step={1} done={files.length > 0} legend>
+        {multiple ? "Add files" : "Add a file"}
+      </StepLabel>
       <input
         ref={inputRef}
         type="file"
@@ -116,11 +108,17 @@ export function FileUploadZone({
       />
 
       {files.length > 0 ? (
-        <div className="flex w-full flex-col gap-3">
+        <div
+          className={cn(
+            "flex w-full flex-col gap-2 rounded-xl border border-dashed border-transparent transition-colors",
+            dragging && "stripes-accent border-primary bg-accent/50",
+          )}
+        >
           <div className="flex items-center justify-between gap-2">
-            <h3 className="truncate font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-              Files ({files.length})
-            </h3>
+            <p className="truncate text-sm text-muted-foreground tabular-nums">
+              {files.length} {files.length === 1 ? "file" : "files"} ·{" "}
+              {formatFileSize(totalSize)}
+            </p>
             <div className="flex gap-2">
               <Button variant="outline" size="sm" onClick={openFileDialog}>
                 <Upload
@@ -128,7 +126,7 @@ export function FileUploadZone({
                   className="-ms-0.5 size-3.5 opacity-60"
                   aria-hidden="true"
                 />
-                {multiple ? "Add Files" : "Replace"}
+                {multiple ? "Add files" : "Replace"}
               </Button>
               {onClear ? (
                 <Button variant="outline" size="sm" onClick={onClear}>
@@ -137,17 +135,17 @@ export function FileUploadZone({
                     className="-ms-0.5 size-3.5 opacity-60"
                     aria-hidden="true"
                   />
-                  Remove All
+                  Remove all
                 </Button>
               ) : null}
             </div>
           </div>
 
-          <div className="w-full space-y-2">
+          <ul className="w-full space-y-1.5">
             {files.map((file, index) => (
-              <div
+              <li
                 key={`${file.name}-${index}-${file.size}`}
-                className="flex animate-rise-in items-center justify-between gap-2 rounded-lg border border-border bg-background p-2 pe-3"
+                className="flex animate-rise-in items-center justify-between gap-2 rounded-lg border border-border bg-background p-2 pe-1.5"
               >
                 <div className="flex items-center gap-3 overflow-hidden">
                   <div className="flex aspect-square size-10 shrink-0 items-center justify-center overflow-hidden rounded border border-border">
@@ -176,10 +174,10 @@ export function FileUploadZone({
                   {onMove && index > 0 ? (
                     <Button
                       variant="ghost"
-                      size="icon-xs"
-                      className="text-muted-foreground/80 hover:text-foreground"
+                      size="icon-sm"
+                      className="text-muted-foreground hover:text-foreground"
                       onClick={() => onMove(index, -1)}
-                      aria-label="Move up"
+                      aria-label={`Move ${file.name} up`}
                     >
                       <ArrowUp aria-hidden="true" />
                     </Button>
@@ -187,56 +185,52 @@ export function FileUploadZone({
                   {onMove && index < files.length - 1 ? (
                     <Button
                       variant="ghost"
-                      size="icon-xs"
-                      className="text-muted-foreground/80 hover:text-foreground"
+                      size="icon-sm"
+                      className="text-muted-foreground hover:text-foreground"
                       onClick={() => onMove(index, 1)}
-                      aria-label="Move down"
+                      aria-label={`Move ${file.name} down`}
                     >
                       <ArrowDown aria-hidden="true" />
                     </Button>
                   ) : null}
                   <Button
                     variant="ghost"
-                    size="icon-xs"
-                    className="text-muted-foreground/80 hover:text-foreground"
+                    size="icon-sm"
+                    className="text-muted-foreground hover:text-foreground"
                     onClick={() => onRemove(index)}
-                    aria-label="Remove file"
+                    aria-label={`Remove ${file.name}`}
                   >
                     <X aria-hidden="true" />
                   </Button>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       ) : (
         <button
           type="button"
-          className="flex min-h-44 w-full cursor-pointer flex-col items-center justify-center rounded-lg px-4 py-3 text-center outline-none transition-colors hover:bg-accent/30 focus-visible:ring-2 focus-visible:ring-ring"
+          className={cn(
+            "stripes flex min-h-40 w-full cursor-pointer flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed border-muted-foreground/70 px-4 py-5 text-center outline-none transition-colors hover:border-foreground focus-visible:ring-2 focus-visible:ring-ring",
+            dragging && "stripes-accent border-primary bg-accent/50",
+          )}
           onClick={openFileDialog}
         >
           <EmptyIcon
-            className="mb-3 size-7 shrink-0 text-primary"
+            className="size-6 shrink-0 text-muted-foreground"
             aria-hidden="true"
           />
-          <p className="mb-1.5 font-heading italic text-balance text-base leading-snug">
+          <span className="font-heading text-lg italic leading-snug text-balance">
             {label}
-          </p>
-          {hint ? (
-            <p className="max-w-md text-pretty text-sm text-muted-foreground">{hint}</p>
-          ) : null}
-          <span className="mt-2 text-xs text-muted-foreground">
-            Accepts {acceptedLabel}. No app-enforced size limit; browser memory
-            limits apply.
           </span>
-          <span className="mt-4 inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-input bg-popover px-3 font-medium shadow-xs/5">
-            <Upload
-              data-icon="inline-start"
-              className="-ms-1 opacity-60"
-              aria-hidden="true"
-            />
+          <span className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-input bg-popover px-3 text-sm font-medium shadow-xs/5">
+            <Upload className="-ms-1 size-4 opacity-60" aria-hidden="true" />
             {chooseLabel ??
               `Select ${isPdfZone ? "PDF" : "File"}${multiple ? "s" : ""}`}
+          </span>
+          <span className="max-w-md text-[13px] leading-normal text-pretty text-muted-foreground">
+            {hint ? `${hint.replace(/\.$/, "")}. ` : ""}Files stay on this
+            device.
           </span>
         </button>
       )}
