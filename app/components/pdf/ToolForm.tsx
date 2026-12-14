@@ -12,7 +12,10 @@ import { filterPdfFiles } from "../../lib/files";
 import { createStoredZip } from "../../lib/zip";
 import { FileUploadZone } from "./FileUploadZone";
 import { PageGrid } from "./PageGrid";
+import { StepLabel } from "./StepLabel";
 import {
+  HINT_CLASS_NAME,
+  LABEL_CLASS_NAME,
   OptionsForm,
   useOptions,
   validateOptionValues,
@@ -106,6 +109,12 @@ export function ToolForm({ run, tool, config }: ToolFormProps) {
         config.validate?.(context) ??
         null)
       : null;
+  const waiting =
+    files.length >= minFiles
+      ? null
+      : minFiles > 1
+        ? `Add at least ${minFiles} files to start.`
+        : "Add a file to start.";
   const blocked =
     files.length < minFiles ||
     (needsSelection && !selection.trim()) ||
@@ -182,9 +191,9 @@ export function ToolForm({ run, tool, config }: ToolFormProps) {
       />
 
       {config.pageSelection || visibleFields.length > 0 ? (
-        <p className="mt-6 mb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-          2. Choose options
-        </p>
+        <StepLabel step={2} className="mt-7 mb-0">
+          Choose options
+        </StepLabel>
       ) : null}
 
       {config.pageSelection?.grid !== false &&
@@ -199,10 +208,7 @@ export function ToolForm({ run, tool, config }: ToolFormProps) {
 
       {config.pageSelection ? (
         <div className="mt-6 grid gap-1.5">
-          <Label
-            htmlFor="page-selection"
-            className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground"
-          >
+          <Label htmlFor="page-selection" className={LABEL_CLASS_NAME}>
             {config.pageSelection.label ?? "Page Selection"}
           </Label>
           <Input
@@ -217,7 +223,7 @@ export function ToolForm({ run, tool, config }: ToolFormProps) {
             onValueChange={setSelection}
             data-testid="page-selection-input"
           />
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground/80">
+          <p className={HINT_CLASS_NAME}>
             {config.pageSelection.hint ??
               "Commas for individual pages · hyphens for ranges · “all” for everything."}
           </p>
@@ -231,18 +237,17 @@ export function ToolForm({ run, tool, config }: ToolFormProps) {
         disabled={run.isRunning}
       />
 
-      <div className="mt-6 border-t border-border pt-4">
-        <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-          {config.pageSelection || visibleFields.length > 0 ? "3" : "2"}.
-          Process
-        </p>
+      <div className="mt-7 border-t border-border pt-5">
         <div className="flex flex-wrap items-center gap-2">
           <Button
-            className="min-w-40 flex-1 sm:flex-none"
+            size="lg"
+            className="min-w-44 flex-1 sm:flex-none"
             disabled={blocked || run.isRunning}
             loading={run.isRunning}
             onClick={handleRun}
-            aria-describedby={problem ? "run-problem" : undefined}
+            aria-describedby={
+              problem ? "run-problem" : waiting ? "run-hint" : undefined
+            }
             data-testid={`run-${tool.slug}`}
           >
             {run.isRunning ? config.runningLabel : config.actionLabel}
@@ -257,12 +262,12 @@ export function ToolForm({ run, tool, config }: ToolFormProps) {
             </Button>
           ) : null}
         </div>
-        {problem ? (
+        {problem || waiting ? (
           <p
-            id="run-problem"
-            className="mt-2 text-pretty font-heading italic leading-normal text-muted-foreground"
+            id={problem ? "run-problem" : "run-hint"}
+            className="mt-2 text-sm text-pretty text-muted-foreground"
           >
-            {problem}
+            {problem ?? waiting}
           </p>
         ) : null}
       </div>

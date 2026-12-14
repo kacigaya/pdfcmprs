@@ -10,11 +10,18 @@ export interface DetailItem {
   value: string;
 }
 
+export interface SizeChange {
+  name: string;
+  before: number;
+  after: number;
+}
+
 export interface WorkspaceResult {
   blob?: Blob;
   filename: string;
   description?: string;
   details?: DetailItem[];
+  sizes?: SizeChange[];
   text?: string;
 }
 

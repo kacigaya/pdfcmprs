@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { TOOLS } from "../app/features/pdf/registry";
+import { CATEGORIES, TOOLS } from "../app/features/pdf/registry";
 
 test("home catalog and settings are usable", async ({ page }) => {
   await page.goto("/");
@@ -8,15 +8,36 @@ test("home catalog and settings are usable", async ({ page }) => {
     page.getByRole("heading", { name: "Popular tools" }),
   ).toBeVisible();
   await expect(page.locator("[data-testid^=tool-card-]")).toHaveCount(
-    TOOLS.length,
+    CATEGORIES.reduce(
+      (sum, category) =>
+        sum + Math.min(6, TOOLS.filter((tool) => tool.category === category.id).length),
+      0,
+    ),
   );
-  await page.locator("#tool-search").fill("timestamp");
+  await page.getByRole("button", { name: /All \d+ Organize & Manage tools/ }).click();
+  await expect(page.getByRole("heading", { name: "Organize & Manage" })).toBeFocused();
+  await expect(page.locator("[data-testid^=tool-card-]")).toHaveCount(
+    TOOLS.filter((tool) => tool.category === "organize").length,
+  );
+  await page.getByRole("button", { name: /^All/ }).first().click();
+  await page.keyboard.press("/");
+  await expect(page.locator("#tool-search")).toBeFocused();
+  await page.keyboard.type("timestamp");
   await expect(
     page.locator("[data-testid=tool-card-timestamp-pdf]"),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Popular tools" }),
   ).toBeHidden();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/timestamp-pdf$/);
+  await page.keyboard.press("/");
+  const switcher = page.getByRole("dialog", { name: "Search tools" });
+  await expect(switcher).toBeVisible();
+  await page.keyboard.type("merge");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/merge-pdf$/);
+  await expect(switcher).toBeHidden();
   await page.goto("/settings");
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
   await expect(page.getByLabel("Language")).toBeEnabled();
@@ -38,7 +59,7 @@ test("category filters, theme control, and related tools preserve context", asyn
   page,
 }) => {
   await page.goto("/?category=secure#catalog");
-  await expect(page.getByRole("button", { name: "Secure" })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: /^Secure \d+$/ })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
@@ -52,7 +73,7 @@ test("category filters, theme control, and related tools preserve context", asyn
   await expect(
     page.getByRole("heading", { name: "Related tools" }),
   ).toBeVisible();
-  await page.getByRole("link", { name: /All Secure & Optimize Tools/ }).click();
+  await page.getByRole("link", { name: "All Secure & Optimize tools" }).click();
   await expect(page).toHaveURL(/category=secure/);
 });
 
@@ -141,7 +162,10 @@ test("headers, legacy redirects, PWA assets, and not-found page work", async ({
 
 test("unavailable converters are absent from the catalog and picker", async ({ page, request }) => {
   const removed = ["word", "excel", "powerpoint", "odt", "ods", "odp", "odg", "rtf", "pages", "wpd", "wps", "pub", "vsd"];
-  await page.goto("/");
+  await page.goto("/?category=to-pdf");
+  await expect(page.locator("[data-testid^=tool-card-]")).toHaveCount(
+    TOOLS.filter((tool) => tool.category === "to-pdf").length,
+  );
   for (const format of removed) {
     await expect(page.locator(`[data-testid="tool-card-${format}-to-pdf"]`)).toHaveCount(0);
     expect((await request.get(`/${format}-to-pdf`)).status()).toBe(404);

@@ -33,7 +33,9 @@ export function AppRuntime() {
       if (!ready || !settings.shortcuts || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key === "/" && !(event.target as HTMLElement)?.closest("input, textarea, select, [contenteditable]")) {
         event.preventDefault();
-        document.querySelector<HTMLInputElement>("#tool-search")?.focus();
+        const search = document.querySelector<HTMLInputElement>("#tool-search");
+        if (search) search.focus();
+        else document.getElementById("tool-switcher-trigger")?.click();
       }
       if (event.key === "Escape" && document.activeElement?.id === "tool-search") {
         (document.activeElement as HTMLElement).blur();

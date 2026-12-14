@@ -62,6 +62,15 @@ export type OptionField =
   | {
       name: string;
       label: string;
+      kind: "choice";
+      options: ReadonlyArray<SelectChoice & { description: string }>;
+      default: string;
+      hint?: string;
+      visibleWhen?: (values: OptionValues) => boolean;
+    }
+  | {
+      name: string;
+      label: string;
       kind: "textarea";
       default: string;
       placeholder?: string;
@@ -90,11 +99,10 @@ export type OptionField =
       visibleWhen?: (values: OptionValues) => boolean;
     };
 
-const LABEL_CLASS_NAME =
-  "font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground";
+export const LABEL_CLASS_NAME = "text-sm font-medium text-foreground";
 
-const HINT_CLASS_NAME =
-  "font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground/80";
+export const HINT_CLASS_NAME =
+  "text-[13px] leading-normal text-pretty text-muted-foreground";
 
 function formatPlaceholder(placeholder?: string): string | undefined {
   if (!placeholder) return undefined;
@@ -165,6 +173,53 @@ export function OptionsForm({
         const placeholder = formatPlaceholder(
           "placeholder" in field ? field.placeholder : undefined,
         );
+
+        if (field.kind === "choice") {
+          return (
+            <fieldset
+              key={field.name}
+              disabled={disabled}
+              className="grid min-w-0 gap-2 sm:col-span-2"
+            >
+              <legend className={cn(LABEL_CLASS_NAME, "mb-2 p-0")}>
+                {field.label}
+              </legend>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {field.options.map((option) => (
+                  <label
+                    key={option.value}
+                    className="relative block cursor-pointer rounded-lg border border-input bg-background py-2.5 ps-10 pe-3 transition-colors hover:border-muted-foreground has-checked:border-foreground has-checked:ring-1 has-checked:ring-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-1 has-focus-visible:ring-offset-background has-disabled:cursor-not-allowed has-disabled:opacity-64"
+                  >
+                    <input
+                      type="radio"
+                      name={id}
+                      value={option.value}
+                      checked={values[field.name] === option.value}
+                      onChange={() => onChange(field.name, option.value)}
+                      className="absolute start-3 top-3.5 size-4 cursor-pointer accent-foreground outline-none disabled:cursor-not-allowed"
+                      data-testid={`${id}-${option.value}`}
+                    />
+                    <span className="block text-[15px] font-medium leading-snug">
+                      {option.label}
+                      {option.value === field.default ? (
+                        <span className="font-normal text-muted-foreground">
+                          {" "}
+                          (default)
+                        </span>
+                      ) : null}
+                    </span>
+                    <span className="mt-0.5 block text-[13px] leading-normal text-pretty text-muted-foreground">
+                      {option.description}
+                    </span>
+                  </label>
+                ))}
+              </div>
+              {field.hint ? (
+                <p className={HINT_CLASS_NAME}>{field.hint}</p>
+              ) : null}
+            </fieldset>
+          );
+        }
 
         return (
           <div

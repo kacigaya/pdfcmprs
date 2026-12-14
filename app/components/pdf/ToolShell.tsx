@@ -3,6 +3,7 @@
 import { lazy, Suspense, useMemo } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
+import { IndexSection, MORE_CLASS, ToolRows } from "../site/ToolCatalog";
 import { cn } from "@/lib/utils";
 import { CATEGORIES, getTool, TOOLS } from "../../features/pdf/registry";
 import { useToolRun } from "../../features/pdf/hooks/useToolRun";
@@ -51,11 +52,7 @@ export function ToolShell({ slug }: ToolShellProps) {
         )}
       >
         <Card className="animate-rise-in p-5 sm:p-7">
-          <PanelHeader
-            eyebrow={category?.label ?? "PDF tool"}
-            title={tool.title}
-            lede={tool.summary}
-          />
+          <PanelHeader title={tool.title} lede={tool.summary} />
           <Suspense fallback={<PanelFallback />}>
             <Panel tool={tool} run={run} />
           </Suspense>
@@ -79,40 +76,22 @@ export function ToolShell({ slug }: ToolShellProps) {
       </div>
 
       {related.length > 0 ? (
-        <section
-          className="mt-10 border-t border-border pt-6"
-          aria-labelledby="related-tools"
-        >
-          <div className="flex items-baseline justify-between gap-4">
-            <h2
-              id="related-tools"
-              className="font-heading text-2xl tracking-tight text-balance"
-            >
-              Related Tools
-            </h2>
-            <Link
-              href={`/?category=${tool.category}#catalog`}
-              className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground"
-            >
-              All {category?.label ?? "PDF"} Tools
-            </Link>
-          </div>
-          <ul className="mt-3 grid gap-2 sm:grid-cols-3">
-            {related.map((item) => (
-              <li key={item.slug}>
-                <Link
-                  href={`/${item.slug}`}
-                  className="block rounded-lg border border-border bg-card p-3 transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <span className="font-heading text-lg">{item.title}</span>
-                  <span className="mt-1 block line-clamp-2 text-sm text-muted-foreground">
-                    {item.summary}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <div className="mt-12">
+          <IndexSection
+            id="related-tools"
+            title="Related tools"
+            action={
+              <Link
+                href={`/?category=${tool.category}#catalog`}
+                className={MORE_CLASS}
+              >
+                All {category?.label ?? "PDF"} tools
+              </Link>
+            }
+          >
+            <ToolRows tools={related} />
+          </IndexSection>
+        </div>
       ) : null}
     </>
   );
